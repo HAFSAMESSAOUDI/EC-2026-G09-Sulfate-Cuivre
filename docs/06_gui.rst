@@ -4,10 +4,10 @@ Interface graphique et utilisation
 CuCrystal Studio
 ----------------
 
-Flask permet de conserver les routes et les futurs appels aux modèles en
+Flask permet de conserver les routes et les appels aux modèles en
 Python. Les gabarits Jinja partagent la navigation et les composants. Le
 navigateur utilise Three.js pour la maquette, MathJax pour les équations
-et Plotly pour les emplacements graphiques. Les icônes proviennent de Lucide.
+et Plotly pour les graphiques. Les icônes proviennent de Lucide.
 
 Depuis la racine du dépôt, avec Python 3.11.9 sous Windows, créer un
 environnement virtuel puis installer les dépendances avec Internet.
@@ -20,26 +20,28 @@ environnement virtuel puis installer les dépendances avec Internet.
    .\.venv\Scripts\python GUI/app.py
 
 Ouvrir ``http://127.0.0.1:5050/`` dans un navigateur compatible WebGL.
-Le scénario A s'affiche par défaut. Les scénarios B et C restent à définir.
-La comparaison présente les indicateurs sans classement.
+La navigation regroupe les neuf sections de la cristallisation directe.
+Sélectionner CRY-1, consulter son bilan par constituant et les blocs
+comptables dans Dimensionnement. Dans Simulation interactive, modifier le
+cuivre en g/L puis comparer les écarts dans Validation. Le bouton de
+réinitialisation restaure le point nominal. Les saisies sont temporaires.
+Enregistrer le JSON pour les recharger. Exporter les bilans en CSV et
+le rapport de trois pages en PDF. Le PNG 4K nécessite une mémoire graphique
+suffisante. Les tirets indiquent des valeurs inconnues ou indéfinies.
 
-Après I1, relancer le script d'installation pour ajouter Plotly complet.
-Les paramètres du scénario A déclenchent un calcul Flask après chaque
-modification. Sélectionner CR-101, modifier le cuivre, observer le produit,
-puis réinitialiser. L'export CSV contient K01 à K19. Les tirets indiquent
-les propriétés inconnues ou les fractions indéfinies.
-
-.. figure:: _static/w1-a.png
-   :alt: Scénario A et flux calculés
+.. figure:: _static/twin.png
+   :alt: Implantation physique et sécheurs en parallèle
    :width: 100%
 
-   Maquette W1. Les animations illustrent le sens des transferts.
+   Les trois appareils de DRY-2 correspondent au pré-dimensionnement.
+   L'animation indique le sens du transfert sans représenter sa vitesse.
 
-.. figure:: _static/w1-cr.png
-   :alt: Consultation du cristalliseur
+.. figure:: _static/lab.png
+   :alt: Illustration du pentahydrate
    :width: 100%
 
-   Fiche du cristalliseur et application numérique.
+   Virtual Crystal Lab illustre les étapes de cristallisation sans modèle
+   de cinétique ou de granulométrie.
 
 Consignes pour la suite
 -----------------------

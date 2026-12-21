@@ -1,50 +1,39 @@
+"""Bases du rapport technique G09, décembre 2026, pages 2 à 7."""
 from math import isfinite
 
-# clé, libellé, unité, valeur de référence
 PARAMETERS = {
     "Alimentation": [
-        ("volume", "Débit volumique", "m³/h", 10), ("rho", "Masse volumique", "kg/m³", 1250),
-        ("temperature", "Température", "°C", 25), ("pressure", "Pression absolue", "bar", 1.013),
-        ("hours", "Fonctionnement", "h/an", 8000)],
-    "Composition": [("cu", "Cuivre", "g/L", 45), ("fe", "Fer", "g/L", 2.5),
-                    ("acid", "H₂SO₄ libre", "g/L", 180)],
-    "Cuve et pompes": [
-        ("tank", "Volume TK-101", "m³", 15), ("p1", "Sortie P-101", "bar", 2),
-        ("eta1", "Rendement P-101", "%", 75), ("p2", "Sortie P-102", "bar", 1.2),
-        ("eta2", "Rendement P-102", "%", 75)],
-    "Chauffage et évaporation": [
-        ("pre", "Sortie E-101", "°C", 65), ("dp1", "ΔP E-101", "bar", 0.1),
-        ("vac", "V-101 / V-102", "bar", 0.6), ("evap", "Eau évaporée", "kg/h", 5800),
-        ("cond", "Sortie E-102", "°C", 35), ("cp", "Cp liquide estimé", "kJ/(kg·K)", 4.18)],
+        ("feed", "Solution fraîche", "kg/h", 12500, "Hypothèse industrielle · ρ = 1 250 kg/m³"),
+        ("cu", "Cuivre", "g/L", 45, "Cu élémentaire · Cutipa Calcino, essai 8"),
+        ("fe", "Fer", "g/L", 2.5, "Fe élémentaire · sans purification"),
+        ("acid", "Acide libre", "g/L", 180, "H₂SO₄ · la corrélation ne prédit pas son effet")],
     "Cristallisation": [
-        ("cool", "Sortie E-103", "°C", 25), ("dp2", "ΔP E-103", "bar", 0.1),
-        ("cryst", "Température CR-101", "°C", 25), ("time", "Séjour", "h", 2)],
-    "Séparation et lavage": [
-        ("r1", "Récupération F-101", "%", 100), ("l1", "Rétention F-101", "%", 2),
-        ("wash", "Eau de lavage", "kg/h", 100), ("washT", "Eau de lavage", "°C", 20),
-        ("loss", "Dissolution R-102", "%", 0.5), ("r2", "Récupération F-102", "%", 100),
-        ("l2", "Rétention F-102", "%", 5)],
-    "Séchage": [("dryT", "Température", "°C", 35), ("dry", "Eau libre retirée", "%", 95)],
+        ("evap", "Eau évaporée", "kg/h", 5799.809, "Condensat moins les traces d’acide estimées p. 4"),
+        ("yieldPct", "Rendement imposé", "%", 86.1848, "Actif uniquement en mode imposé, sur CuSO₄ anhydre")],
+    "Lavage et séchage": [
+        ("l1", "Liqueur retenue", "%", 2, "SPL-1 · fraction de liqueur vers le gâteau"),
+        ("wash", "Eau de lavage", "kg/h", 100, "MIX-3 · eau pure à 20 °C"),
+        ("loss", "Hydrate redissous", "%", 0.5, "R-102 · perte prescrite, indépendante du débit de lavage"),
+        ("l2", "Liquide retenu", "%", 5, "CS-3 · fraction de liquide retenue après filtration"),
+        ("dry", "Eau libre retirée", "%", 95, "DRY-2 · aucune déshydratation chimique")],
 }
-DEFAULTS = {k: v for group in PARAMETERS.values() for k, _, _, v in group}
+DEFAULTS = {k:v for fields in PARAMETERS.values() for k,_,_,v,_ in fields}
+DEFAULTS["mode"] = "calibrated"
 
 
 def validate(data):
     if not isinstance(data, dict) or data.keys() - DEFAULTS.keys():
-        raise ValueError("Paramètres inconnus.")
+        raise ValueError("Configuration invalide ou ancienne.")
     p = DEFAULTS | data
-    for group in PARAMETERS.values():
-        for k, name, unit, _ in group:
+    if p["mode"] not in ("calibrated", "imposed"):
+        raise ValueError("Mode de calcul inconnu.")
+    for fields in PARAMETERS.values():
+        for k, name, unit, _, _ in fields:
             x = p[k]
-            if type(x) not in (float, int) or not -1e12 <= x <= 1e12 or not isfinite(x):
-                raise ValueError(f"{name} : valeur numérique requise.")
-            if x < 0 or (unit == "%" and x > 100) or (unit == "°C" and x > 100):
-                raise ValueError(f"{name} : valeur hors limites (0 à 100 pour °C et %).")
-            if k in ("rho","volume","pressure","eta1","eta2","time","tank","cp","vac") and x < 1e-9:
-                raise ValueError(f"{name} doit être strictement positif.")
-    if p["hours"] > 8784:
-        raise ValueError("Durée annuelle excessive.")
-    if not (p["p1"] >= p["pressure"] and p["p1"] - p["dp1"] >= p["vac"]
-            and p["p2"] >= p["vac"] and p["p2"] > p["dp2"]):
-        raise ValueError("Vérifier pressions de pompage, détente et pertes de charge.")
+            if type(x) not in (int, float) or not 0 <= x <= 1e9 or not isfinite(x):
+                raise ValueError(f"{name} : nombre positif ou nul requis.")
+            if unit == "%" and x > 100:
+                raise ValueError(f"{name} : maximum 100 %.")
+    if p["feed"] < 1e-6:
+        raise ValueError("Débit d’alimentation strictement positif requis.")
     return p

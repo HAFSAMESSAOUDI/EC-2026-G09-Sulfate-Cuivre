@@ -1,11 +1,11 @@
 """Base massique en kg/h. Ordre fixe pour les cinq espèces."""
-from math import log10
+
 
 SPECIES = ("H₂O libre", "CuSO₄", "FeSO₄", "H₂SO₄", "CuSO₄·5H₂O")
-CU, SALT, WATER, FE = 63.546, 159.609, 18.01528, 55.845
+CU, SALT, WATER, FE = 63.546, 159.609, 18.0153, 55.845
 BOUND = 5 * WATER / SALT
 FRACTION = CU / SALT
-RATIO = 16.2 / 469.1
+
 # Masses atomiques cohérentes avec les masses molaires imposées.
 O = 15.9994
 H = (WATER - O) / 2
@@ -33,29 +33,5 @@ def change(v, salt):
 
 
 def split(v, recovery, retention):
-    cake = [x * retention / 100 for x in v[:4]] + [v[4] * recovery / 100]
+    cake = [x * (retention / 100) for x in v[:4]] + [v[4] * (recovery / 100)]
     return cake, [x - y for x, y in zip(v, cake)]
-
-
-def sat(p):
-    # NIST WebBook, Antoine eau pure, P en bar, T en K.
-    k = 45.854 + 1659.793 / (5.0768 - log10(p)) if p < 1.5 else 0
-    if not 334 <= k <= 363:
-        raise ValueError("Pression hors du domaine Antoine de l’eau (334 à 363 K).")
-    return k - 273.15
-
-
-def energy(p, boiling, concentrate, removed):
-    cp, latent = p["cp"], 2300
-    def pump(volume, dp, efficiency):
-        return volume * dp * 100000 / (3600 * 1000 * efficiency / 100)
-    mass = p["volume"] * p["rho"]
-    return {
-        "P-101": pump(p["volume"], p["p1"] - p["pressure"], p["eta1"]),
-        "E-101": mass * cp * (p["pre"] - p["temperature"]) / 3600,
-        "EV-101": (mass * cp * (boiling - p["pre"]) + p["evap"] * latent) / 3600,
-        "E-102": -p["evap"] * (latent + 4.18 * (boiling - p["cond"])) / 3600,
-        "P-102": pump(concentrate / p["rho"], p["p2"] - p["vac"], p["eta2"]),
-        "E-103": concentrate * cp * (p["cool"] - boiling) / 3600,
-        "D-101": removed * latent / 3600,
-    }

@@ -1,10 +1,9 @@
 # Interface graphique
 
-## CuCrystal Studio · scénario A · W1
+## CuCrystal Studio · Digital Industrial Twin
 
-Flask sert les quatre vues et les catalogues depuis une application Python légère.
-Ce choix permet de partager les gabarits Jinja et de raccorder ensuite les modèles
-de `Python/` sans dupliquer les calculs dans le navigateur.
+Flask relie les neuf sections d'un seul procédé au moteur de Python/.
+Les calculs sont locaux. Aucune interrogation du logiciel DWSIM.
 
 ### Installation depuis la racine du dépôt sous PowerShell
 
@@ -25,18 +24,22 @@ Après installation, seule la dernière commande est nécessaire.
 
 ### Parcours de démonstration
 
-1. Après I1, relancer python GUI/install_assets.py pour Plotly complet.
-   Arrêter le serveur précédent avant de lancer W1.
-2. Ouvrir A. Cliquer sur CR-101, modifier le cuivre, vérifier la fiche et
-   les performances. Réinitialiser restaure les paramètres W1.
-3. Consulter Matière, Énergie, Produit et Graphiques. Exporter CSV télécharge
-   K01 à K19 (UTF-8, séparateur point-virgule). Saisies temporaires.
-4. Les deux autres procédés et la comparaison restent à définir.
+1. Après W1, réinstaller les dépendances pour ReportLab et redémarrer Flask.
+2. Sélectionner CRY-1 dans la vue physique. Ouvrir son bilan. Les blocs
+   comptables sont accessibles par Dimensionnement.
+3. Dans Simulation, modifier le cuivre ou choisir le rendement imposé.
+   Réinitialiser restaure la base de décembre 2026.
+4. Exporter les bilans CSV (UTF-8, point-virgule), le rapport PDF ou
+   la configuration JSON. Recharger le JSON avec le bouton dossier.
+   L'appareil photo produit un PNG 4K de la scène sans les éléments HTML,
+   sous réserve des capacités WebGL. Les données ne sont pas persistées.
+5. Dans Process Intelligence, ajuster le poids puis appliquer le point.
+   La recherche reste limitée au domaine décrit dans docs/05_python.rst.
 
-POST /api/a reçoit un objet JSON de paramètres numériques (clés et unités
-dans Python/inputs_a.py). Les champs omis prennent leur valeur nominale.
-Une réponse 422 indique une combinaison invalide. L'interface suspend les
-résultats et l'export jusqu'à correction.
+POST /api/a reçoit les clés de Python/inputs_a.py. Les champs omis prennent
+leur valeur nominale. Les routes POST /api/search, /api/pdf et /api/csv
+réutilisent les mêmes paramètres. Une réponse 422 indique une combinaison
+invalide. L'interface suspend les sorties jusqu'à correction.
 
 ## Consignes initiales
 

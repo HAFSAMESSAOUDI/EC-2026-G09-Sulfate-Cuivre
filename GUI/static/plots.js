@@ -1,46 +1,73 @@
-let ready;
-const cyan='#52cbff',orange='#ff985d',green='#26d8b9';
-const names=['Flux (kg/h) · C condensat · P produit · R rejet · V eau de séchage','Cuivre sortant · kg/h','Température · °C','Pression absolue · bar',
-  'Puissances · kW (+ apport, − retrait)','Alimentation et produit · kg/h','Performances · %'];
-
-export async function graphs(r){
-  ready??=new Promise((resolve,reject)=>{
+import {cat,f,table,block,cards} from './results.js';
+let loaded;
+export function plot(id,data,opts={}){
+  loaded??=new Promise((resolve,reject)=>{
     const script=document.createElement('script');
     script.src='/static/vendor/plotly.js-dist-min/plotly.min.js';
     script.onload=resolve;script.onerror=reject;document.head.append(script);
   });
-  await ready;
-  const host=document.getElementById('plots');
-  if(!r){
-    document.querySelectorAll('.chart').forEach(el=>Plotly.react(el,[],layout(el.dataset.title,{
-      annotations:[{text:'En attente des calculs',showarrow:false,xref:'paper',yref:'paper',x:.5,y:.5}],
-      xaxis:{visible:false},yaxis:{visible:false}}),config));
-    return;
-  }
-  if(!host.children.length) host.innerHTML=names.map(()=>'<div class="plot"></div>').join('');
-  const s=r.streams, m=r.metrics, links=Object.values(s).filter(a=>a.mass>0);
-  const nodes=[...new Set(links.flatMap(a=>[a.src,a.dst]))];
-  const plot=(i,data,opts={})=>Plotly.react(host.children[i],data,layout(names[i],opts),config);
-  plot(0,[{type:'sankey',orientation:'h',valueformat:'.2f',
-    node:{label:nodes.map(n=>({Produit:'P',Rejet:'R','Eau extraite':'V',Condensat:'C'})[n]||n),customdata:nodes,hovertemplate:'%{customdata} · %{value} kg/h<extra></extra>',color:cyan,thickness:10,pad:18},
-    link:{source:links.map(a=>nodes.indexOf(a.src)),target:links.map(a=>nodes.indexOf(a.dst)),
-      value:links.map(a=>a.mass),color:'rgba(60,158,241,.35)'}}],{margin:{l:18,r:18,t:52,b:18}});
-  const bar=(x,y,color=cyan)=>({x,y,type:'bar',marker:{color}});
-  plot(1,[bar(['Hydrate','Liquide du produit','Rejet'],[s.K18.elements.Cu-s.K18.v[1]*63.546/159.609,s.K18.v[1]*63.546/159.609,s.K19.elements.Cu],[cyan,orange,green])]);
-  const line=['K01','K02','K03','K04','K05','K08','K09','K10','K11','K12','K14','K15','K16','K18'];
-  for(const [i,k] of ['t','p'].entries()){
-    const trace=(keys,name,color)=>({type:'scatter',mode:'lines+markers',name,x:keys,y:keys.map(id=>s[id][k]),line:{color}});
-    plot(i+2,[trace(line,'Procédé',cyan),trace(['K05','K06','K07'],'Condenseur',orange)],
-      {xaxis:{gridcolor:'#1b3045',categoryorder:'category ascending',tickangle:-55}});
-  }
-  const power=Object.values(r.power);
-  plot(4,[bar(Object.keys(r.power),power,power.map(v=>v<0?cyan:orange))]);
-  plot(5,['K01','K18'].map((k,i)=>({...bar(['Total','Cu','Fe','Eau libre','Hydrate'],[s[k].mass,s[k].elements.Cu,s[k].elements.Fe,s[k].v[0],s[k].v[4]],i?green:cyan),name:k})));
-  plot(6,[bar(['Conversion','Récupération','Pureté'],[m.conversion,m.recovery,m.purity],[cyan,orange,green])],{yaxis:{range:[0,100]}});
+  const el=document.getElementById(id);
+  return loaded.then(()=>{
+    if(!el?.isConnected)return;
+    const axis={gridcolor:'#263d55',zerolinecolor:'#6c8199'};
+    return Plotly.react(el,data,{paper_bgcolor:'#101e2f',plot_bgcolor:'#101e2f',font:{color:'#cbdfef',size:12},
+      colorway:['#55d8f6','#ffac74','#5c94ff'],margin:{t:24,l:65,b:68,r:25},xaxis:{...axis},yaxis:{...axis,type:"linear"},
+      legend:{orientation:'h',y:-.22},...opts},{responsive:true,displaylogo:false});
+  });
 }
-const config={responsive:true,displaylogo:false,displayModeBar:'hover'};
-function layout(title,opts){
-  return {title:{text:title,font:{size:14}},font:{color:'#c9d9ef',size:11},paper_bgcolor:'#0b1727',
-    plot_bgcolor:'#0b1727',margin:{t:52,l:55,b:65,r:20},legend:{orientation:'h',y:-.25},
-    xaxis:{gridcolor:'#233651'},yaxis:{gridcolor:'#233651'},...opts};
+export function sankey(r){
+  const links=Object.entries(r.streams).filter(([,s])=>s.mass>0);
+  const nodes=[...new Set(links.flatMap(([,s])=>[s.src,s.dst]))];
+  plot('sankey',[{type:'sankey',valueformat:'.3f',valuesuffix:' kg/h',
+    node:{label:nodes,color:nodes.map(n=>cat.units[n]?.[1]==='Comptable'?'#ffac74':'#59d7ef'),thickness:12,pad:24},
+    link:{source:links.map(([,s])=>nodes.indexOf(s.src)),target:links.map(([,s])=>nodes.indexOf(s.dst)),
+      label:links.map(([k])=>k),value:links.map(([,s])=>s.mass),
+      color:links.map(([,s])=>s.v[4]?'rgba(41,139,255,.6)':'rgba(69,187,220,.31)')}}],
+      {margin:{l:15,r:20,t:20,b:20},font:{size:11,color:'#efefff'}});
+}
+export function energy(r){
+  const x=Object.keys(cat.power);
+  plot('energy',[{type:'bar',x,y:x.map(k=>cat.power[k][0]),name:'Rapport · kW'},
+    {type:'bar',x,y:x.map(k=>r.power[k]),name:'Python · kW'}]);
+}
+export function simulation(r,intel){
+  const m=r.metrics,ref=cat.reference.metrics;
+  const names=[['hydrate','Production d’hydrate','kg/h'],['product','Produit total','kg/h'],
+    ['annual','Production annuelle d’hydrate','t/an'],['recovery','Récupération Cu','%'],['purity','Pureté apparente','%'],
+    ['heat','Apport thermique','kW'],['specific','Chaleur spécifique','kWh/t'],['waste','Eaux résiduelles','kg/h'],
+    ['copperLoss','Cu dans les eaux','kg/h'],['moisture','Humidité sur sec','%'],['lost','Hydrate dissous','kg/h']];
+  const change=block('Effets des paramètres · Python',table(['Indicateur','Nominal','Actuel','Écart','Unité'],
+    names.map(([key,name,u])=>[name,f(ref[key],4),f(m[key],4),m[key]==null?'—':f(m[key]-ref[key],5),u]))+
+    '<p>Écarts en points pour les pourcentages. En mode imposé, la quantité de sel ne dépend pas de l’évaporation tant que l’eau suffit. La perte au lavage est prescrite.</p>');
+  if(!intel)return block('Simulation stationnaire · 25 °C',cards([['Volume entrant',m.q,'m³/h'],['Conversion',m.conversion,'%'],['Eau liée finale',r.streams[29].bound,'kg/h'],['Condensat',m.condensate,'kg/h']])+
+    '<p>Recalcul automatique. Les infobulles des champs indiquent leur origine. Modifiez les paramètres ici ou dans Process Intelligence.</p>')+change;
+  return block('Recherche de compromis', '<label>Poids de la récupération <input id="weight" type="range" min="0" max="100" value="50"><b id="pct">50 %</b></label>'+
+    '<p>21 points entre −10 % et +10 % d’eau évaporée. Même mode de cristallisation et autres paramètres fixes. Hydrate positif, eau disponible et trois sécheurs au maximum.</p>'+
+    '<p>Score = poids × récupération normalisée − (1 − poids) × chaleur spécifique normalisée. Normalisation min–max sur les points admissibles. Une série constante contribue pour zéro.</p>'+
+    '<div id="best"></div><div id="trade" class="plot"></div><small>Compromis local sous hypothèses, sans garantie industrielle. Le modèle ne prédit aucune variation cinétique.</small>')+change;
+}
+let preference=50;
+export async function search(r,apply){
+  const host=document.getElementById('best');
+  const range=document.getElementById('weight');
+  range.value=String(preference);
+  let request=0;
+  async function run(){
+    preference=Number(range.value);
+    const n=++request;
+    document.getElementById('pct').textContent=range.value+' %';
+    host.textContent='Calcul des points admissibles…';
+    const res=await fetch('/api/search',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({...r.params,weight:range.value/100})});
+    const {rows,best,error}=await res.json();
+    if(!host.isConnected||n!==request)return;
+    if(!best){host.textContent=error||'Aucun point admissible dans cette plage.';return}
+    host.innerHTML=cards([['Évaporation retenue',best.evap,'kg/h'],['Récupération',best.recovery,'%'],['Chaleur spécifique',best.specific,'kWh/t']])+
+      '<button id="apply">Appliquer ce point · '+rows.length+' admissibles</button>';
+    document.getElementById('apply').onclick=()=>apply(best.evap);
+    plot('trade',[{x:rows.map(v=>v.specific),y:rows.map(v=>v.recovery),type:'scatter',mode:'lines+markers',
+      text:rows.map(v=>f(v.evap)+' kg/h évaporés'),name:'Admissibles'},
+      {x:[best.specific],y:[best.recovery],mode:'markers',marker:{size:13},name:'Choix'}],
+      {showlegend:false,xaxis:{title:{text:'Chaleur spécifique (kWh/t)'},gridcolor:'#263d55'},yaxis:{title:{text:'Récupération (%)'},gridcolor:'#263d55'}});
+  }
+  range.oninput=run;await run();
 }

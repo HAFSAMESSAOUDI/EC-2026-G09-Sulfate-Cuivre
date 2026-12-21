@@ -1,6 +1,12 @@
-"""Navigation et comparaison. Données scientifiques dans Python/."""
-SECTIONS = ["Flux", "Équipements", "Matière", "Énergie", "Thermodynamique", "Dimensionnement", "Équations", "Produit", "Graphiques"]
-METRICS = ["Récupération du cuivre (%)", "Pureté du produit (%)", "Production de CuSO₄·5H₂O (kg/h)",
-           "Énergie spécifique (kWh/kg de produit)", "Consommation d’eau (m³/h)",
-           "Consommation de réactifs (kg/h)", "Déchets (kg/h)", "Comparaison économique",
-           "Comparaison thermodynamique"]
+"""Navigation par fonction pour le procédé unique."""
+SECTIONS = [
+    ("plant","boxes","Vue industrielle 3D"),
+    ("sim","sliders-horizontal","Simulation interactive"),
+    ("mass","scale","Bilans matière"),
+    ("heat","zap","Bilans énergétiques"),
+    ("thermo","thermometer","Thermodynamique et cristallisation"),
+    ("size","ruler","Dimensionnement"),
+    ("lab","gem","Virtual Crystal Lab"),
+    ("intel","chart-no-axes-combined","Process Intelligence"),
+    ("check","clipboard-check","Validation et méthode scientifique"),
+]

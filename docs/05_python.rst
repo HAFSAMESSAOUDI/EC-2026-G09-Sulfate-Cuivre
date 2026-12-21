@@ -18,48 +18,49 @@ Un extrait peut être inclus avec ``literalinclude`` ; adapter le chemin au code
 L'inclusion présente du code sans l'exécuter. La compilation initiale n'importe
 aucun module scientifique du groupe.
 
-Exécution de W1 depuis la racine
---------------------------------
+Cristallisation directe
+-----------------------
+
+Depuis la racine avec Python 3.11, exécuter les tests et le calcul de référence.
 
 .. code-block:: powershell
 
    python -m unittest Python.test_scenario_a -v
    python -c "from Python.scenario_a import simulate; print(simulate({})['metrics'])"
 
-Le module utilise uniquement la bibliothèque standard de Python 3.11.
-Les écarts entrée + formation nette − sortie sont vérifiés pour chaque
-équipement et globalement pour la masse, Cu, Fe, H, O, S et cinq espèces.
-TK désigne la liaison cuve-pompe, W l'eau de lavage et AIR l'eau extraite.
-Le bilan global inclut W et AIR. K05 contient les deux phases avant séparation.
+Source principale : Groupe 09, Rapport technique du scénario A, décembre
+2026, p. 2 à 11. Les résultats de référence proviennent de captures et
+de reconstructions. Aucun fichier natif DWSIM n'est exécuté. Cutipa Calcino
+(2018), essai 8, tableaux 15 et 16, est cité via ce rapport.
 
 Le débit de 10 m³/h et la masse volumique de 1 250 kg/m³ sont hypothétiques.
-Les teneurs 45 g/L de Cu, 2,5 g/L de Fe et 180 g/L d'acide libre proviennent
-des données communiquées par le groupe. La référence primaire reste à préciser.
-Les débits de sels sont proportionnels aux teneurs sur la base arrondie de
-1 130,27 kg/h de CuSO₄ et 68 kg/h de FeSO₄. Les masses élémentaires sont
-recalculées à partir des sels. Le fer demeure en solution.
+Les concentrations de Cu, Fe et acide sont de 45, 2,5 et 180 g/L. Les sels
+sont reconstruits à partir des masses molaires et l'eau par différence.
+La masse de condensat de 5 799,95 kg/h comprend 0,141 kg/h d'acide estimé.
+Les traces suivent le débit évaporé et sont bornées par l'acide disponible.
 
-En kg/h et kmol/h, avec r = 16,2 / 469,1, la quantité formée est
+À 25 °C, CRY-1 sépare le sel à partir du coefficient local arrondi
+A = 0,04218 g/g d'eau. En mode imposé, la fraction X remplace la corrélation.
 
 .. math::
 
-   n = \min\left[\max(0,(m_{Cu}-r m_{acide})/63{,}546),
-   m_{eau,libre}/(5\times18{,}01528)\right].
+   m_{16}=\max(0,m_{sel}-A m_{eau}),\qquad
+   m_{19}=5m_{16}M_{eau}/M_{sel}.
 
-Chaque kmol incorpore 159,609 kg de sel et 90,0764 kg d'eau. La dissolution
-inverse ce transfert. Les centrifugeuses répartissent séparément les solides
-et le liquide homogène. Seule l'eau libre est éliminée au séchage.
-Le rapport local à 25 °C ne prédit ni cinétique ni équilibre généralisé.
-L'évaporation agit sur la concentration et l'eau disponible. À rapport
-et acidité fixés, elle ne change pas directement la cible de cuivre.
+CS-2, MIX-1 et RCONV-1 assurent le transfert comptable vers l'hydrate.
+SPL-1 et MIX-2 représentent la rétention du gâteau. MIX-3 et R-102
+modélisent le lavage et une fraction de dissolution prescrite. CS-3
+retient l'hydrate et une partie du liquide. DRY-2 retire seulement de
+l'eau libre. Les résidus entrée + formation nette − sortie sont contrôlés
+sur les 18 blocs, la masse globale, cinq espèces et Cu, Fe, H, O, S.
+Les identifiants préfixés par un tilde sont internes à l'application.
 
-Cp est estimé à 4,18 kJ/(kg·K) par analogie avec l'eau. Le latent imposé
-vaut 2 300 kJ/kg. Le calcul utilise les
-`coefficients Antoine du NIST <https://webbook.nist.gov/cgi/cbook.cgi?ID=C7732185&Mask=4>`_
-pour l'eau pure (334 à 363 K, pression en bar). La détente est sans flash.
-Les effets des électrolytes, chaleurs de mélange, de dissolution et de
-cristallisation, pertes et air de séchage sont exclus. Le besoin thermique
-par kg de produit brut exclut les pompes. La densité de l'alimentation
-sert d'approximation pour les solutions. Les volumes contenant des solides
-restent indéterminés. La vapeur est supposée idéale et l'eau liquide pure
-à 1 000 kg/m³. La validation physique et DWSIM restent à réaliser.
+Les charges thermiques sont ramenées au prorata des débits du bloc.
+Pour HT-2, la partie latente utilise 2 300 kJ/kg. Le complément est
+proportionnel au débit frais. Le calcul ne ferme pas les enthalpies.
+L'énergie spécifique est rapportée à la tonne d'hydrate final.
+La recherche balaie 21 valeurs entre 90 et 110 % du débit d'eau évaporée.
+Elle écarte les points sans hydrate, sans eau suffisante ou nécessitant plus
+de trois sécheurs. Le score pondère la récupération et l'opposé de l'énergie
+spécifique après normalisation min-max. Il s'agit d'une exploration locale,
+sans extrapolation validée de la solubilité, des activités ou des cinétiques.

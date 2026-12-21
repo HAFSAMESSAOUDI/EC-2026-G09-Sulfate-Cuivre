@@ -84,11 +84,29 @@ export function machine(type){
       cyl(s,1.58+r,0,.19,.55);
       cyl(s,1.86+r,0,.27,.08,trim);
     }
+    if(type==='dryer'){
+      for(const x of [-1.3,1.3]){
+        for(let i=0;i<14;i++){
+          const a=2*Math.PI*i/14;
+          rod([x,1.5+.97*Math.sin(a),.97*Math.cos(a)],[x+.12,1.5+.97*Math.sin(a),.97*Math.cos(a)],.045,trim);
+        }
+        box(x,.35,0,.22,.65,2.15,dark);
+      }
+      box(0,.14,0,3.8,.21,2.36,trim);
+      rod([-2,1.5,0],[-1.64,1.5,0],.3,blue);
+    }
     gauge(0,1.5+r,0);
   }else{
     const [r,h,base]=({mixer:[1.03,1.68,.54],tank:[1.7,4.1,.17],reactor:[1.46,3.4,1.15],evap:[1.26,5.7,1.31],
       separator:[.95,4.32,1.32],crystal:[1.66,3.06,2.04],centrifuge:[1.14,1.35,.61],silo:[1.15,3.9,1.84]})[type];
     const top=base+h;
+    if(type==='crystal'||type==='reactor'){
+      for(let i=0;i<6;i++)ring(0,base+.24+i*.19,0,r+.02,trim);
+      for(let j=0;j<12;j++){
+        const a=j*Math.PI/6;
+        cyl(Math.cos(a)*r,top,Math.sin(a)*r,.055,.18,dark);
+      }
+    }
     if(base>1){
       cyl(0,base*.58,0,r,base*.84,steel,.23);
       for(const x of [-1,1]) for(const z of [-1,1]) box(x*r*.65,base/2,z*r*.65,.13,base,.13);
