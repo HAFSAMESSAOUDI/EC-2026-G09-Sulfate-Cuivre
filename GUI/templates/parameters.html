@@ -1,0 +1,17 @@
+<form class="card" id="settings">
+<h2>{{icon('sliders-horizontal')}} Paramètres opératoires</h2>
+<div class="fields">
+{% if page=='a' %}
+{% for group,fields in parameters.items() %}
+<details {% if loop.first %}open{% endif %}><summary>{{icon(['droplets','flask-conical','gauge','thermometer','gem','filter','wind'][loop.index0])}}{{group}}{{icon('chevron-down')}}</summary>
+{% for key,label,unit,default in fields %}
+<label><span>{{label}}</span><span class="input"><input name="{{key}}" value="{{default}}" type="number" step="any" required min="0" {% if unit in ['%', '°C'] %}max="100"{% endif %}>{{unit}}</span></label>
+{% endfor %}</details>
+{% endfor %}
+{% else %}<p>Les paramètres seront définis avec le procédé.</p>{% endif %}
+</div>
+<div class="actions">
+<small role="status">{{'Calcul en cours…' if page=='a' else 'Calculs indisponibles · Procédé à définir'}}</small>
+<button class="primary" type="submit" formnovalidate>{{icon('play')}} Lancer la simulation</button>
+<div><button type="reset" title="Réinitialiser les paramètres">{{icon('rotate-ccw')}} Réinitialiser</button><button type="button" id="export" disabled title="Exporter les résultats">{{icon('download')}} Exporter CSV</button></div>
+</div></form>
