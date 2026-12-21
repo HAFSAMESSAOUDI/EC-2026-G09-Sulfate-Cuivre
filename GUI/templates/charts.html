@@ -1,1 +1,5 @@
-<div class="charts">{% for title in (['Récupération du cuivre (%)','Énergie spécifique (kWh/kg)'] if page=='comparison' else ['Débit massique (kg/h)','Température (°C)']) %}<div class="chart" data-title="{{title}}"></div>{% endfor %}</div>
+<template id="labTemplate">
+<p>Vue pédagogique indépendante du point simulé. Les tailles, les particules et le temps d’animation sont illustratifs. Aucune cinétique ni granulométrie validée.</p>
+<div class="tabs"></div><div id="micro"></div>
+<p id="explanation"></p><small>Glisser pour tourner · Molette pour zoomer · S désigne le rapport de sursaturation.</small>
+</template>

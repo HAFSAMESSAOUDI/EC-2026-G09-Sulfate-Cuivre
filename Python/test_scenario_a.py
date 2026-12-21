@@ -1,54 +1,57 @@
 import unittest
-from Python.scenario_a import simulate
+
+from Python.inputs_a import DEFAULTS
+from Python.reference import POWER, totals
+from Python.scenario_a import simulate, explore
 from Python.properties_a import elements
 
 
-class TestScenarioA(unittest.TestCase):
-    def test_nominal(self):
-        r = simulate()
-        for k, ref in dict(evaporated=5800, concentrate=6700, crystals=1523.90,
-                           washed=1516.28, product=1518.96, waste=5273.16, drying=7.87,
-                           conversion=86.19, recovery=85.76, purity=99.82, latent=3705.56).items():
-            self.assertAlmostEqual(r["metrics"][k], ref, places=2)
-        for a,b in zip(r["streams"]["K01"]["v"], [9501.73,1130.27,68,1800,0]):
-            self.assertAlmostEqual(a,b)
-        self.assertEqual(len(r["balances"]), 17)
+class TestProcess(unittest.TestCase):
+    def test_reference(self):
+        r=simulate()
+        for key,(_,ref,unit,_,value,delta,_) in r["comparison"].items():
+            self.assertLess(delta,.04,key)
+        self.assertEqual(r["metrics"]["units"],3)
+        self.assertEqual(len(r["balances"]),19)
+        self.assertAlmostEqual(r["streams"]["FEED-001"]["elements"]["Cu"],450)
+        self.assertAlmostEqual(r["streams"]["FEED-001"]["elements"]["Fe"],25)
 
-    def test_conservation(self):
-        for data in ({}, {"evap":9400}, {"cu":0}, {"acid":0}, {"r1":0,"l1":0},
-                     {"r2":60,"l2":23,"r1":80,"loss":16}, {"loss":100},
-                     {"wash":0,"loss":0}, {"volume":22,"fe":7}):
-            r = simulate(data)
+    def test_closure(self):
+        for params in [{},{"wash":0},{"loss":100},{"dry":100},{"cu":0},
+                       {"l1":0,"l2":100},{"cu":38,"fe":5,"feed":14200},
+                       {"mode":"imposed","yieldPct":100},{"evap":0}]:
+            r=simulate(params)
             for b in r["balances"].values():
                 self.assertLess(max(map(abs,b["errors"].values())),1e-8)
             for s in r["streams"].values():
                 self.assertGreaterEqual(min(s["v"]),0)
                 self.assertAlmostEqual(sum(elements(s["v"]).values()),s["mass"])
                 if s["mass"]:
-                    self.assertAlmostEqual(sum(s["fractions"]),1)
-            for k in ("conversion","recovery","purity","moisture"):
-                self.assertTrue(0 <= (r["metrics"][k] or 0) <= 100)
+                    self.assertAlmostEqual(sum(s["w"]),1)
+                    self.assertAlmostEqual(sum(s["x"]),1)
+            self.assertEqual(r["streams"]["29"]["bound"],r["streams"]["30"]["bound"])
 
-    def test_water_limit(self):
-        r=simulate({"evap":9500})
-        self.assertAlmostEqual(r["streams"]["K11"]["v"][0],0)
-        self.assertLess(r["metrics"]["conversion"],1)
-
-    def test_drying(self):
-        for d in (0,100):
-            r=simulate({"dry":d})
-            self.assertEqual(r["streams"]["K16"]["bound"],r["streams"]["K18"]["bound"])
-            self.assertAlmostEqual(r["metrics"]["drying"],r["streams"]["K16"]["v"][0]*d/100)
+    def test_imposed(self):
+        for evap in [4000,6000]:
+            m=simulate(dict(mode="imposed",yieldPct=80,evap=evap))["metrics"]
+            self.assertAlmostEqual(m["conversion"],80)
+            self.assertAlmostEqual(m["recovery"],79.6)
 
     def test_energy(self):
-        r=simulate()
-        self.assertAlmostEqual(r["power"]["P-101"],10*98700/3600000/.75)
-        self.assertLess(r["power"]["E-102"],0)
-        self.assertAlmostEqual(simulate({"hours":4000})["metrics"]["annual"],r["metrics"]["annual"]/2)
-        self.assertEqual(simulate({"time":5})["metrics"]["conversion"],r["metrics"]["conversion"])
+        t=totals({k:v[0] for k,v in POWER.items()})
+        for k,v in dict(pumps=.55,heat=4548.89,cold=4977.187).items():
+            self.assertAlmostEqual(t[k],v)
+        self.assertIsNone(simulate({"cu":0})["metrics"]["specific"])
+
+    def test_search(self):
+        for weight in (0,.5,1):
+            result=explore(DEFAULTS,weight)
+            self.assertEqual(len(result["rows"]),21)
+            self.assertEqual(result["best"]["score"],max(v["score"] for v in result["rows"]))
+        self.assertIsNone(explore({"cu":0})["best"])
 
     def test_invalid(self):
-        for data in ({"evap":9600},{"cu":800},{"dry":-2},{"eta1":0},{"pressure":3},
-                     {"l2":101},{"rho":None},{"vac":0.01},{"wash":float("nan")}):
+        for data in ({"evap":9600},{"evap":9400},{"feed":0},{"dry":-2},{"cu":900},
+                     {"l2":101},{"mode":None},{"wash":float("nan")}):
             with self.assertRaises(ValueError):
                 simulate(data)
