@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="fr">
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{{ pages[page] }} · CuCrystal Studio</title>
+<link rel="icon" href="data:,"><link rel="stylesheet" href="/static/studio.css">
+<script src="/static/vendor/lucide/lucide.min.js"></script>
+<script type="importmap">{"imports":{"three":"/static/vendor/three/three.module.min.js"}}</script>
+<script type="module" src="/static/studio.js"></script>
+<body>
+{% macro icon(name) %}<i data-lucide="{{name}}"></i>{% endmacro %}
+{% macro tool(id,label,symbol) %}<button id="{{id}}" title="{{label}}" aria-label="{{label}}">{{icon(symbol)}}</button>{% endmacro %}
+<header>
+<div class="brand"><svg width="36" height="40" viewBox="0 0 36 40" aria-hidden="true"><path fill="#49dffd" d="M18 0 35 10 18 20 1 10Z"/><path fill="#167ffd" d="M1 12 17 22V40L1 30Z"/><path fill="#359cfb" d="M19 22 35 12V30L19 40Z"/><path fill="#092344" d="M8 17 17 22V32L8 27Z M18 8 27 13 18 18 9 13Z"/><path fill="#ffa571" d="M19 22 28 17V27L19 32Z"/></svg>CuCrystal <span>Studio</span></div>
+<nav>{% for key,label in pages.items() %}<a href="{{'/' if key=='a' else '/'+key}}" {% if page==key %}aria-current="page"{% endif %}>{{icon('chart-no-axes-combined' if loop.last else 'box')}}{{label}}</a>{% endfor %}</nav>
+<div class="status"><b></b> Mode conception</div>
+</header>
+<main class="{{page}}">
+{% if page=='comparison' %}
+<section class="card"><h1>{{icon('chart-column')}} Étude comparative</h1>
+<p>Les indicateurs seront renseignés après validation des trois scénarios.</p>
+<table><thead><tr><th>Indicateur</th>{% for key in 'abc' %}<th>{{pages[key]}}</th>{% endfor %}</tr></thead>
+<tbody>{% for metric in metrics %}<tr><td>{{metric}}</td><td>—</td><td>—</td><td>—</td></tr>{% endfor %}</tbody></table>
+{% include 'charts.html' %}</section>
+{% else %}
+<div class="workspace">
+{% if page=='a' %}
+<section class="card viewport">
+<div class="scene" id="scene"></div>
+<div class="caption"><h1>{{icon('box')}} Unité de cristallisation</h1><small>CuSO₄·5H₂O <span> / </span> Maquette provisoire</small></div>
+<div class="tools">
+{{tool('full','Plein écran','maximize')}}{{tool('iso','Vue isométrique','box')}}{{tool('top','Vue de dessus','scan')}}{{tool('reset','Vue initiale','rotate-ccw')}}
+<hr>{{tool('labels','Identifiants','tags')}}{{tool('flow','Animation des flux','waves')}}{{tool('highlight','Surbrillance des conduites','route')}}
+</div>
+<div class="legend"><span>Solution</span><span>Vapeur</span><span>Eau</span><span>Solides</span></div>
+<div class="hint">{{icon('mouse')}} Rotation · Molette pour zoomer · Clic droit pour déplacer</div>
+<aside id="detail" hidden>{{tool('close','Fermer','x')}}<article></article></aside>
+</section>
+<script id="data" type="application/json">{{[units,streams]|tojson}}</script>
+{% else %}
+<section class="card placeholder">{{icon('boxes')}}<h1>{{pages[page]}}</h1><p>Procédé à définir par le groupe. Visualisation 3D et calculs à venir.</p></section>
+{% endif %}
+<section class="card analysis"><div class="tabs">{% for name in sections %}<button>{{name}}</button>{% endfor %}</div>
+{% for name,items in sections.items() %}
+<div class="pane" hidden>
+{% if page!='a' %}<p>{{name}} · En attente du modèle du {{pages[page]|lower}}.</p>
+{% elif name=='Flux' %}
+<table><thead><tr><th>Flux</th><th>Origine → Destination</th><th>Nature</th><th>Débit (kg/h)</th><th>T (°C)</th><th>P (bar abs.)</th></tr></thead><tbody>
+{% for src,dst,kind in streams %}<tr><td>S-{{'%02d'|format(loop.index)}}</td><td>{{src}} → {{dst}}</td><td>{{kind}}</td><td>—</td><td>—</td><td>—</td></tr>{% endfor %}</tbody></table>
+{% elif name=='Équipements' %}{% for id,unit in units.items() %}<button class="unit" data-unit="{{id}}">{{id}} · {{unit[0]}}</button>{% endfor %}
+{% elif name=='Graphiques' %}{% include 'charts.html' %}
+{% elif name=='Équations' %}<p>Conservation de la masse en régime stationnaire · relation générale</p>
+\[\sum_{\mathrm{entrées}}\dot m_i = \sum_{\mathrm{sorties}}\dot m_j\]
+<p>Les relations propres au procédé restent à valider.</p>
+{% else %}<h2>{{items[0]}}</h2><div class="values">{% for item in items[1:] %}<div>{{item}}<strong>—</strong></div>{% endfor %}</div>{% endif %}
+</div>{% endfor %}
+</section></div>
+{% include 'parameters.html' %}
+{% endif %}
+</main>
+</body></html>
