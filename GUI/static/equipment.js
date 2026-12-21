@@ -52,7 +52,16 @@ export function machine(type){
     rod([x,y+.48,z+.14],[x,y+.48,z+.16],.16,white);
     rod([x,y+.48,z+.17],[x+.08,y+.56,z+.17],.016,dark);
   }
-  if(type==='filter'){
+  if(type==='valve'){
+    box(0,.48,0,.25,.96,.25);
+    for(const side of [-1,1]){
+      cyl(0,1.2,side*.38,.45,.76,steel,.13).rotateX(side*Math.PI/2);
+      rod([0,1.2,side*.72],[0,1.2,side*.83],.5,trim);
+    }
+    cyl(0,1.66,0,.1,1,copper);
+    ring(0,2.16,0,.49,copper);
+    box(0,2.16,0,.98,.06,.06,copper);
+  }else if(type==='filter'){
     for(const x of [-1.4,1.4]) for(const z of [-.61,.61]) box(x,.89,z,.15,1.78,.15);
     for(const z of [-.67,.67]) box(0,1.2,z,3.3,.16,.14,steel);
     for(let i=-7;i<=7;i++) box(i*.14,1.33,0,.11,1.36,1.24,i%2?steel:blue);
@@ -77,7 +86,7 @@ export function machine(type){
     }
     gauge(0,1.5+r,0);
   }else{
-    const [r,h,base]=({tank:[1.7,4.1,.17],reactor:[1.46,3.4,1.15],evap:[1.26,5.7,1.31],
+    const [r,h,base]=({mixer:[1.03,1.68,.54],tank:[1.7,4.1,.17],reactor:[1.46,3.4,1.15],evap:[1.26,5.7,1.31],
       separator:[.95,4.32,1.32],crystal:[1.66,3.06,2.04],centrifuge:[1.14,1.35,.61],silo:[1.15,3.9,1.84]})[type];
     const top=base+h;
     if(base>1){
@@ -89,7 +98,7 @@ export function machine(type){
     for(const y of [base+.06,base+h*.43,top-.04]) ring(0,y,0,r);
     cyl(0,top-.38,0,r+.014,.33,['evap','silo'].includes(type)?copper:blue);
     cyl(0,top+.35,0,.26,.59,trim);
-    if(['reactor','crystal','centrifuge'].includes(type)) motor(0,top+.55,0);
+    if(['reactor','crystal','centrifuge','mixer'].includes(type)) motor(0,top+.55,0);
     gauge(.53,top+.11,r*.55);
     box(0,base+h*.45,r,.28,h*.6,.09,dark);
     box(0,base+h*.45,r+.05,.12,h*.53,.04,blue);

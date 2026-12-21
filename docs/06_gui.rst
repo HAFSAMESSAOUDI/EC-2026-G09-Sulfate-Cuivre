@@ -23,27 +23,23 @@ Ouvrir ``http://127.0.0.1:5050/`` dans un navigateur compatible WebGL.
 Le scénario A s'affiche par défaut. Les scénarios B et C restent à définir.
 La comparaison présente les indicateurs sans classement.
 
-.. figure:: _static/cucrystal-a.png
-   :alt: Maquette du scénario A, panneau de saisie et flux
+Après I1, relancer le script d'installation pour ajouter Plotly complet.
+Les paramètres du scénario A déclenchent un calcul Flask après chaque
+modification. Sélectionner CR-101, modifier le cuivre, observer le produit,
+puis réinitialiser. L'export CSV contient K01 à K19. Les tirets indiquent
+les propriétés inconnues ou les fractions indéfinies.
+
+.. figure:: _static/w1-a.png
+   :alt: Scénario A et flux calculés
    :width: 100%
 
-   Vue de conception du scénario A. Le tracé des conduites et la géométrie
-   sont provisoires. La vitesse des points animés ne représente aucun débit.
+   Maquette W1. Les animations illustrent le sens des transferts.
 
-Faire pivoter la scène par glissement, zoomer à la molette et déplacer la
-caméra avec le bouton droit. Sélectionner TK-01 et saisir un débit massique
-en kg/h. La fiche reprend la saisie. Réinitialiser remet le champ à vide.
-Les saisies ne persistent pas après un changement de page.
-
-.. figure:: _static/cucrystal-fiche.png
-   :alt: Fiche de la cuve et flux associés
+.. figure:: _static/w1-cr.png
+   :alt: Consultation du cristalliseur
    :width: 100%
 
-   Consultation de la cuve d'alimentation avant toute saisie.
-
-Les champs indiquent leurs unités. Les plages de validité scientifique
-restent à établir. Les tirets indiquent des valeurs absentes. Le moteur
-de calcul et l'export des résultats sont indisponibles à ce stade.
+   Fiche du cristalliseur et application numérique.
 
 Consignes pour la suite
 -----------------------

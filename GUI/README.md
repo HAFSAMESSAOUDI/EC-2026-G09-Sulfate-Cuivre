@@ -1,6 +1,6 @@
 # Interface graphique
 
-## CuCrystal Studio · première contribution
+## CuCrystal Studio · scénario A · W1
 
 Flask sert les quatre vues et les catalogues depuis une application Python légère.
 Ce choix permet de partager les gabarits Jinja et de raccorder ensuite les modèles
@@ -25,29 +25,18 @@ Après installation, seule la dernière commande est nécessaire.
 
 ### Parcours de démonstration
 
-1. Ouvrir A, faire tourner la caméra par glissement, zoomer à la molette et
-   déplacer la vue avec le bouton droit. Tester la vue de dessus et le retour
-   à la vue initiale. Les points montrent un sens de transfert illustratif.
-2. Ouvrir la fiche TK-01 et saisir un débit massique en kg/h. Vérifier sa
-   reprise dans la fiche, puis réinitialiser. Les saisies sont locales à la page.
-3. Consulter les onglets Flux, Équipements, Équations et Graphiques.
-   Les tirets représentent des données manquantes. Lancer et Exporter
-   signalent l'absence du moteur et de résultats.
-4. Consulter les espaces B et C et la comparaison. Aucun classement n'est établi.
+1. Après I1, relancer python GUI/install_assets.py pour Plotly complet.
+   Arrêter le serveur précédent avant de lancer W1.
+2. Ouvrir A. Cliquer sur CR-101, modifier le cuivre, vérifier la fiche et
+   les performances. Réinitialiser restaure les paramètres W1.
+3. Consulter Matière, Énergie, Produit et Graphiques. Exporter CSV télécharge
+   K01 à K19 (UTF-8, séparateur point-virgule). Saisies temporaires.
+4. Les deux autres procédés et la comparaison restent à définir.
 
-### Intégration scientifique future
-
-`app.py` définit les routes. Les gabarits se trouvent dans `templates/`.
-`scenarios.py` définit les noms de champs, unités et indicateurs.
-`equipment.py` décrit la maquette provisoire et ses courants.
-`static/equipment.js` construit les machines, `static/scene.js` associe les
-trajets aux courants dans le même ordre. Adapter les deux catalogues ensemble
-quand le PFD sera validé. Les dimensions et vitesses sont graphiques.
-
-Un futur adaptateur Flask devra lire les champs par identifiant, valider
-les unités et domaines scientifiques, appeler les modèles de `Python/` et
-associer les sorties à un scénario et une version dans `Resultats/`.
-Les plages de validité, données initiales et hypothèses restent à déterminer.
+POST /api/a reçoit un objet JSON de paramètres numériques (clés et unités
+dans Python/inputs_a.py). Les champs omis prennent leur valeur nominale.
+Une réponse 422 indique une combinaison invalide. L'interface suspend les
+résultats et l'export jusqu'à correction.
 
 ## Consignes initiales
 

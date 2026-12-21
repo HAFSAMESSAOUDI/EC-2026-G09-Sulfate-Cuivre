@@ -78,3 +78,32 @@ input::-webkit-inner-spin-button{appearance:none}.input:focus-within{border-colo
   aside,.pane{animation:reveal .17s ease-out}
   @keyframes reveal{from{opacity:.4;transform:translateY(4px)}}
 }
+
+#summary{font-size:12px;color:#77dcff;margin:5px 0 0 32px}
+.values{display:grid;grid-template-columns:repeat(auto-fit,minmax(175px,1fr))}
+.values strong{font-size:16px}
+.analysis{overflow:visible}.pane{max-height:55vh}.scroll{overflow:auto;max-height:43vh}
+.pane:has(#plots){max-height:none}
+#plots{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,360px),1fr));gap:12px;padding:12px}
+.plot{min-width:0;height:330px;overflow:auto}
+.plot:first-child{grid-column:1/-1;height:390px}
+.plot:first-child .plot-container{min-width:1000px}
+.formula,mjx-container{overflow:auto;max-width:100%;padding:6px 0}
+article small{display:block;font-size:12px;margin:4px 0}
+article label{margin:5px 0}.edits input{height:25px}
+aside{width:340px}
+.notice,.stale [role=status]{color:#ffc295}
+.stale :is(.outputs,#summary,.pane:not(:has(.unit))){visibility:hidden}
+.stale .tag{opacity:.4}
+button:disabled{opacity:.5;cursor:default}
+.tag{font-size:10px;padding:3px 5px}
+.actions small{max-height:65px;overflow:auto}
+@media(max-width:1150px){.tag{font-size:9px}}
+
+.formula mjx-container svg{max-width:100%;height:auto}
+.tag{font:600 11px "Segoe UI",sans-serif}
+.analysis .pane{scrollbar-color:#496986 #101c2c}
+.analysis .pane p{line-height:1.55}
+.scroll th:first-child,.scroll td:first-child{position:sticky;left:0;background:#142338;z-index:1}
+.scroll th:first-child{z-index:2}
+@media(min-width:961px){form.card{position:sticky;top:12px}}

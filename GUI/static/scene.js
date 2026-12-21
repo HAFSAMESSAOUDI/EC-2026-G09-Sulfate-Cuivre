@@ -5,28 +5,30 @@ import {batch,parts,platform,machine} from './equipment.js';
 
 const $=id=>document.getElementById(id);
 const V=(...args)=>new T.Vector3(...args);
-const colors={Vapeur:0xff8541,Eau:0x09e7cb,Cristaux:0xd5e3f6,Gâteau:0xd5e3f6};
-const routes=[
-  [[-13,2,1],[-9,2,1]], [[-9,.8,1],[-9,.8,3],[-6,.8,3]],
-  [[-5.41,1.6,3],[-5.41,2.7,3],[-5.41,2.7,-2]],
-  [[-5,1,-2],[-3.1,1,-2],[-3.1,1,3]],
-  [[-1,1.4,3],[-1,1.4,-2]], [[0,1.5,-2],[.25,1.5,-2],[.25,4.4,-2],[2,4.4,-2]],
-  [[2,7.2,-3],[2,8.3,-3],[5,8.3,-3],[5,5.7,-3]],
-  [[5,1,-3],[5,4.2,-3],[5,4.2,2],[3,4.2,2]],
-  [[3,.48,2],[3,.48,4.4],[7,.48,4.4],[7,1.3,4.4],[7,1.3,2]],
-  [[7,1.3,2],[7,1.3,-2],[8,1.3,-2]],
-  [[10,1.5,-2],[11,1.5,-2],[11,4.2,-2],[11,4.2,2]],
-  [[5,5,-3],[5,5,-6],[12,5,-6]],
-  [[-13,.34,5], [2,.34,5],[2,3.2,5],[2,3.2,2]],
-  [[-13,.66,-3.9],[.45,.66,-3.9],[.45,2.8,-3.9],[2,2.8,-3.9]],
-  [[-2,.5,3],[-2,.5,5.8]], [[7,.8,2],[9,.8,2],[9,.8,5.8]]
-];
+const colors={vapeur:0xff8541,eau:0x09e7cb,solide:0xd5e3f6,gâteau:0xd5e3f6,suspension:0x81beff};
+const routes={
+  K01:[[-13,2,-2],[-10,2,-2]], TK:[[-10,.8,-2],[-10,.8,2]],
+  K02:[[-9.4,1.5,2],[-8,1.5,2]], K03:[[-5.7,1.5,2],[-6,1.5,2],[-6,1.5,-.6]],
+  K04:[[-6,1.2,-.6],[-6,1.2,-2],[-6,3,-2],[-6,3,-3.7]],
+  K05:[[-6,7,-3.7],[-6,8.2,-3.7],[-2.9,8.2,-3.7],[-2.9,5.5,-3.7]],
+  K06:[[-2.9,5,-3.5],[0,5,-3.5],[0,1.6,-3.5]],
+  K07:[[2,1.5,-3.7],[3.3,1.5,-3.7],[3.3,1.5,-6]],
+  K08:[[-2.9,.9,-3.5],[-2.9,.9,-.5]], K09:[[-2.3,1.5,-.5],[-2.3,1.5,2]],
+  K10:[[-1,1.5,2],[-.5,1.5,2],[-.5,4,2],[1.5,4,2]],
+  K11:[[1.5,.6,1.3],[1.5,.6,3.4],[4.6,.6,3.4],[4.6,1.2,3.4],[4.6,1.2,2]],
+  K12:[[4.6,1.4,2],[4.6,1.4,-2]], K13:[[4.6,.9,2],[6,.9,2],[6,.9,4.7]],
+  W:[[5,1.8,-6],[5,1.8,-2]], K14:[[5,1.3,-2],[6.4,1.3,-2],[6.4,3.3,-2],[8.3,3.3,-2]],
+  K15:[[8.3,1.1,-2.8],[8.3,1.1,.6]], K16:[[8.5,1.6,.6],[9.3,1.6,.6],[9.3,1.6,3.8]],
+  K17:[[8.5,.75,.6],[7.5,.75,.6],[7.5,.75,4.7],[6,.75,4.7]],
+  K18:[[11.5,1.5,3.8],[13,1.5,3.8]], AIR:[[11.3,2,3.8],[11.3,4,3.8],[13,4,3.8]],
+  K19:[[6,1.2,4.7],[6,1.2,6.2]]
+};
 function pipes(streams){
   const group=new T.Group(),{put,rod,ring}=parts(group);
   const steel=new T.MeshStandardMaterial({color:0x98aabc,metalness:.8});
-  const dots=new T.InstancedMesh(new T.SphereGeometry(.147,8,6),new T.MeshBasicMaterial({color:0xffffff}),streams.length);
-  const paths=routes.map((coords,i)=>{
-    const color=colors[streams[i][2]]??0x138fff;
+  const dots=new T.InstancedMesh(new T.SphereGeometry(.147,8,6),new T.MeshBasicMaterial({color:0xffffff}),Object.keys(routes).length);
+  const paths=Object.entries(routes).map(([key,coords])=>{
+    const color=colors[streams[key].phase]??0x138fff;
     const mat=new T.MeshStandardMaterial({color,emissive:color,emissiveIntensity:.25,metalness:.35});
     const path=new T.CurvePath(), points=coords.map(p=>V(...p));
     let start=points[0],longest=0,mid,dir;
@@ -52,8 +54,9 @@ function pipes(streams){
   });
   batch(group);
   const matrix=new T.Matrix4();
-  return {group,dots,update(t){
-    paths.forEach((p,i)=>dots.setMatrixAt(i,matrix.makeTranslation(...p.getPoint((t/p.getLength())%1).toArray())));
+  const active=paths.map(()=>true);
+  return {group,dots,active,update(t){
+    paths.forEach((p,i)=>dots.setMatrixAt(i,!active[i]?matrix.makeScale(0,0,0):matrix.makeTranslation(...p.getPoint((t/p.getLength())%1).toArray())));
     dots.instanceMatrix.needsUpdate=true;
   }};
 }
@@ -75,7 +78,7 @@ export function mount(units,streams,showDetail){
   controls.minZoom=.55;controls.maxZoom=6;controls.maxPolarAngle=Math.PI*.489;
   const floor=new T.GridHelper(120,120,0x45647e,0x365472);
   floor.material.transparent=true;floor.material.opacity=.34;floor.position.y=-.45;
-  scene.add(floor,platform());
+  const deck=platform();deck.position.set(-2,0,-.55);scene.add(floor,deck);
   const base=new T.Group(),{box}=parts(base);
   box(0,-.23,0,26,.44,12.5,new T.MeshStandardMaterial({color:0x30445b}));
   for(const x of [-12.7,12.7]) box(x,.01,0,.047,.02,12);
@@ -99,7 +102,7 @@ export function mount(units,streams,showDetail){
     const shade=new T.Mesh(new T.PlaneGeometry(5.7,5.7),shadow);
     shade.rotation.x=-Math.PI/2; shade.position.set(x,.03,z);scene.add(shade);
     const tag=document.createElement('button');
-    tag.className='tag';tag.textContent=id;tag.title=name;tag.onclick=()=>select(id);
+    tag.className='tag';tag.textContent=id;tag.title=name;tag.dataset.key=id;tag.onclick=()=>select(id);
     root.append(tag);
     labels.push({tag,anchor:V(x,new T.Box3().setFromObject(obj).max.y+.21,z)});
   }
@@ -152,7 +155,7 @@ export function mount(units,streams,showDetail){
     camera.position.set(x,y,z).add(controls.target);camera.zoom=zoom;
     controls.update();resize();
   }
-  $('reset').onclick=()=>view(11,22,43);
+  $('reset').onclick=()=>view(8,28,43,.94);
   $('iso').onclick=()=>view(33,33,33,.78);
   $('top').onclick=()=>view(0,50,.001);
   $('reset').click();
@@ -171,11 +174,29 @@ export function mount(units,streams,showDetail){
     if(!visible||(!dirty&&(!pipe.dots.visible||t-last<32)))return;
     if(pipe.dots.visible)pipe.update(t*.0016);
     renderer.render(scene,camera);
+    const occupied=[];
     if(dirty) for(const {tag,anchor} of labels){
       const pos=anchor.clone().project(camera);
-      tag.style.left=(1+pos.x)*50+'%';tag.style.top=(1-pos.y)*50+'%';
+      // Écarter les repères proches sans déplacer les équipements.
+      let x=(pos.x+1)*root.clientWidth/2, y=(1-pos.y)*root.clientHeight/2;
+      const w=root.clientWidth<1100?51:79;
+      if(y>=0 && y<24)y=24;
+      while(occupied.some(([a,b])=>Math.abs(a-x)<w && Math.abs(b-y)<22))y+=22;
+      occupied.push([x,y]);
+      tag.style.left=x+'px';tag.style.top=y+'px';
     }
     dirty=false;last=t;
   });
+  select.update=data=>{
+    labels.forEach(({tag})=>{
+      const id=tag.dataset.key;
+      const flow=Object.values(data.streams).find(s=>s.src===id);
+      tag.title=units[id][0]+' · '+flow.mass.toLocaleString('fr-FR')+' kg/h';
+      tag.textContent=id+(flow.t===null||root.clientWidth<1100?'':' · '+Math.round(flow.t)+'°');
+    });
+    Object.keys(routes).forEach((key,i)=>pathsActive[i]=data.streams[key].mass>0);
+    dirty=true;
+  };
+  const pathsActive=pipe.active;
   return select;
 }
