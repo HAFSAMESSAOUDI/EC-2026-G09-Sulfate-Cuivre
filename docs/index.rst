@@ -1,19 +1,24 @@
-Groupe 09 — Documentation scientifique
-=============================================
+CuCrystal Studio — Documentation scientifique
+==============================================
 
 **Récupération du cuivre sous forme de CuSO₄·5H₂O : simulation de la concentration par évaporation et de la cristallisation.**
+
+FST Settat · Groupe 09 · Encadrement : Pr. Hafsa MESSAOUDI
 
 Étudiants : Israa AOUIFI ; Walid KHAOUDI
 
 .. note::
 
-   Cette documentation constitue le rapport scientifique du projet.
-   Les pages initiales sont des consignes à développer ; elles ne décrivent
-   pas une étude déjà réalisée.
+   Cette documentation distingue systématiquement les données expérimentales
+   de référence, les hypothèses de passage à l'échelle, les valeurs
+   reconstruites par Python et les éléments présents dans le flowsheet DWSIM.
+   Elle ne revendique pas une validation industrielle ou expérimentale du
+   procédé simulé.
 
 .. toctree::
    :maxdepth: 2
    :caption: Étude du procédé
+   :numbered:
 
    01_contexte
    02_procede_pfd

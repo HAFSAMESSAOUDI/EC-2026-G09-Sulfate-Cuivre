@@ -1,7 +1,20 @@
-body { color: #18314a; font-family: system-ui, sans-serif; }
-div.body h1, div.body h2, div.body h3 { color: #075985; font-family: system-ui, sans-serif; }
-div.body h1 { border-bottom: 3px solid #0e7490; padding-bottom: .6em; }
-a { color: #0369a1; }
-div.body { max-width: 920px; }
-table.docutils { display: block; overflow-x: auto; font-size: .9rem; }
-div.admonition { border-left: 4px solid #0e7490; background: #f0f9ff; }
+/* Identité visuelle : fond blanc, bleu ciel et lecture confortable. */
+body { color: #18314a; font: 16px/1.65 system-ui, -apple-system, "Segoe UI", sans-serif; background: #fff; }
+div.body { max-width: 930px; }
+div.body h1, div.body h2, div.body h3 { color: #075985; font-family: inherit; line-height: 1.25; }
+div.body h1 { border-bottom: 3px solid #38bdf8; padding-bottom: .45em; }
+div.body h2 { margin-top: 2.1em; border-bottom: 1px solid #bae6fd; padding-bottom: .25em; }
+div.body h3 { color: #0e7490; }
+a, div.sphinxsidebar a { color: #0369a1; }
+a:hover { color: #0c4a6e; }
+div.sphinxsidebar { background: #f0f9ff; border-right: 1px solid #bae6fd; }
+div.sphinxsidebar h3, div.sphinxsidebar h4 { color: #075985; }
+div.sphinxsidebar a.current { color: #0c4a6e; font-weight: 700; }
+table.docutils { display: block; overflow-x: auto; width: 100%; border: 1px solid #bae6fd; font-size: .92rem; border-collapse: collapse; }
+table.docutils th { background: #e0f2fe; color: #0c4a6e; }
+table.docutils th, table.docutils td { padding: .65rem .75rem; border: 1px solid #bae6fd; vertical-align: top; }
+div.admonition, div.note, div.warning, div.important { border-left: 4px solid #0ea5e9; background: #f0f9ff; padding: .7rem 1rem; }
+div.warning { border-left-color: #f59e0b; background: #fffbeb; }
+code.literal, pre { background: #f0f9ff; border-color: #bae6fd; }
+div.math { overflow-x: auto; padding: .45rem .7rem; background: #f8fcff; border-left: 3px solid #7dd3fc; }
+img { border: 1px solid #bae6fd; border-radius: 4px; }
