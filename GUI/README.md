@@ -45,8 +45,22 @@ compromis multiobjectif. Une réponse 422 indique une combinaison invalide ou
 une dépendance d'optimisation absente. L'interface suspend les sorties jusqu'à
 correction.
 
-## Consignes initiales
+## Paramètres, sorties et limites
 
-Déposer tout le code de la GUI. Préciser l'outil retenu, les dépendances, la commande de lancement, les entrées avec unités, les plages de validité et l'interprétation des sorties.
+Les saisies correspondent aux clés de `Python/inputs_a.py` : débit frais en
+kg/h, cuivre/fer/acide en g/L, eau évaporée en kg/h et fractions de lavage,
+rétention ou séchage en %. Une valeur invalide, une eau libre insuffisante ou
+une combinaison empêchant l'hydratation produit une réponse HTTP 422 et aucun
+résultat n'est affiché.
 
-Ajouter un scénario de démonstration reproductible et des captures dans `docs/_static/`. Ajouter ici et dans le README principal un lien d'application uniquement lorsqu'un déploiement fonctionnel existe.
+Les sorties comprennent les courants par espèce, les fermetures de bilans, les
+charges par bloc, le débit de produit, la récupération de cuivre, la pureté
+apparente et l'énergie spécifique estimée. La pureté et le rendement sont des
+indicateurs calculés, non des analyses expérimentales. Le mode `imposed`
+remplace le calage de solubilité par un rendement fixé; il est donc signalé
+comme une hypothèse de scénario.
+
+Les captures utilisées dans la documentation sont stockées dans `docs/_static/`.
+La documentation complète de l'architecture, des interfaces, des exports, des
+erreurs courantes et de l'optimiseur est disponible dans
+[`docs/06_gui.rst`](../docs/06_gui.rst).
