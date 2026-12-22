@@ -20,10 +20,12 @@ environnement virtuel puis installer les dépendances avec Internet.
    .\.venv\Scripts\python GUI/app.py
 
 Ouvrir ``http://127.0.0.1:5050/`` dans un navigateur compatible WebGL.
-La navigation regroupe les neuf sections de la cristallisation directe.
-Sélectionner CRY-1, consulter son bilan par constituant et les blocs
-comptables dans Dimensionnement. Dans Simulation interactive, modifier le
-cuivre en g/L puis comparer les écarts dans Validation. Le bouton de
+La navigation regroupe les huit sections de la cristallisation directe.
+Sélectionner CRY-1, consulter son bilan par constituant, puis modifier le
+cuivre en g/L ou le rendement dans Conditions et simulation. L'onglet
+Optimisation scientifique exécute quatre campagnes reproductibles :
+récupération, pureté, énergie spécifique et compromis multiobjectif. Pendant
+une campagne, l'alimentation et ses qualités restent fixes. Le bouton de
 réinitialisation restaure le point nominal. Les saisies sont temporaires.
 Enregistrer le JSON pour les recharger. Exporter les bilans en CSV et
 le rapport de trois pages en PDF. Le PNG 4K nécessite une mémoire graphique

@@ -13,7 +13,7 @@ class TestStudio(unittest.TestCase):
     def test_navigation(self):
         page = self.client.get("/")
         self.assertEqual(page.status_code, 200)
-        self.assertEqual(page.data.count(b'data-page='), 9)
+        self.assertEqual(page.data.count(b'data-page='), 8)
         for url in ("/b", "/c", "/comparison"):
             self.assertEqual(self.client.get(url).status_code, 404)
 
@@ -36,7 +36,16 @@ class TestStudio(unittest.TestCase):
         self.assertTrue(pdf.data.startswith(b"%PDF"))
         self.assertEqual(self.client.post("/api/pdf", json={"dry":105}).status_code, 422)
 
-    def test_search(self):
-        res = self.client.post("/api/search", json={"weight":0.7}).get_json()
-        self.assertIn(res["best"], res["rows"])
-        self.assertEqual(self.client.post("/api/search", json={"weight":2}).status_code,422)
+    def test_removed_process_intelligence_route(self):
+        self.assertEqual(self.client.post("/api/search", json={"weight":0.7}).status_code, 404)
+
+    def test_optimizer(self):
+        single = self.client.post("/api/optimize", json={"mode":"energy", "params":DEFAULTS})
+        self.assertEqual(single.status_code, 200)
+        data = single.get_json()
+        self.assertEqual(data["mode"], "energy")
+        self.assertTrue(data["selected"]["feasible"])
+        self.assertLessEqual(data["selected"]["metrics"]["units"], data["constraints"]["max_dryers"])
+        multi = self.client.post("/api/optimize", json={"mode":"multi", "params":DEFAULTS})
+        self.assertEqual(multi.status_code, 200)
+        self.assertGreater(len(multi.get_json()["pareto"]), 1)

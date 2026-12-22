@@ -9,11 +9,20 @@ from GUI.reporting import csv_report, pdf_report
 from Python.inputs_a import DEFAULTS, PARAMETERS
 from Python.properties_a import SPECIES
 from Python.reference import POWER, totals
-from Python.scenario_a import explore, simulate
+from Python.scenario_a import simulate
+from Python.optimizer import DECISION_VARIABLES, MODES, optimize
 
 app = Flask(__name__)
 app.json.sort_keys = False
 app.config.update(TEMPLATES_AUTO_RELOAD=True, MAX_CONTENT_LENGTH=64000)
+
+
+@app.after_request
+def disable_static_cache(response):
+    """Recharge les modules de l'interface après une modification locale."""
+    if request.path.startswith("/static/"):
+        response.headers["Cache-Control"] = "no-store, max-age=0"
+    return response
 
 
 @app.get("/")
@@ -21,26 +30,28 @@ def studio():
     return render_template("studio.html", sections=SECTIONS, parameters=PARAMETERS,
                            catalog=dict(units=UNITS, layout=LAYOUT, species=SPECIES,
                                         defaults=DEFAULTS, reference=simulate(), power=POWER,
-                                        totals=totals({k:v[0] for k,v in POWER.items()})))
+                                        totals=totals({k:v[0] for k,v in POWER.items()}),
+                                        optimizer=dict(modes=MODES, variables=DECISION_VARIABLES)))
 
 
-@app.post("/api/<any(a,search,csv,pdf):action>")
+@app.post("/api/<any(a,csv,pdf,optimize):action>")
 def calculate(action):
     data = request.get_json(silent=True)
     if not isinstance(data,dict):
         return jsonify(error="Objet JSON attendu."),400
     try:
-        if action=="search":
-            weight = data.pop("weight",.5)
-            simulate(data)
-            return jsonify(explore(data,weight))
+        if action == "optimize":
+            params = data.get("params", {})
+            if not isinstance(params, dict):
+                raise ValueError("Paramètres d'optimisation invalides.")
+            return jsonify(optimize(data.get("mode"), params))
         result = simulate(data)
         if action=="a":
             return jsonify(result)
         body = pdf_report(result) if action=="pdf" else csv_report(result)
         return Response(body,mimetype="application/pdf" if action=="pdf" else "text/csv",
                         headers={"Content-Disposition":f"attachment; filename=CuCrystal.{action}"})
-    except (ValueError,ArithmeticError) as exc:
+    except (ValueError, ArithmeticError, RuntimeError) as exc:
         return jsonify(error=str(exc)),422
 
 

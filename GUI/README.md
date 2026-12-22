@@ -2,7 +2,7 @@
 
 ## CuCrystal Studio · Digital Industrial Twin
 
-Flask relie les neuf sections d'un seul procédé au moteur de Python/.
+Flask relie les huit sections d'un seul procédé au moteur de Python/.
 Les calculs sont locaux. Aucune interrogation du logiciel DWSIM.
 
 ### Installation depuis la racine du dépôt sous PowerShell
@@ -24,22 +24,26 @@ Après installation, seule la dernière commande est nécessaire.
 
 ### Parcours de démonstration
 
-1. Après W1, réinstaller les dépendances pour ReportLab et redémarrer Flask.
-2. Sélectionner CRY-1 dans la vue physique. Ouvrir son bilan. Les blocs
-   comptables sont accessibles par Dimensionnement.
-3. Dans Simulation, modifier le cuivre ou choisir le rendement imposé.
+1. Installer les dépendances, puis démarrer Flask.
+2. Sélectionner CRY-1 dans la vue physique et ouvrir son bilan par constituant.
+3. Dans Conditions et simulation, modifier le cuivre ou choisir le rendement imposé.
    Réinitialiser restaure la base de décembre 2026.
 4. Exporter les bilans CSV (UTF-8, point-virgule), le rapport PDF ou
    la configuration JSON. Recharger le JSON avec le bouton dossier.
    L'appareil photo produit un PNG 4K de la scène sans les éléments HTML,
    sous réserve des capacités WebGL. Les données ne sont pas persistées.
-5. Dans Process Intelligence, ajuster le poids puis appliquer le point.
-   La recherche reste limitée au domaine décrit dans docs/05_python.rst.
+5. Dans Optimisation scientifique, choisir un objectif : récupération,
+   pureté, énergie spécifique ou compromis multiobjectif. L'alimentation,
+   le cuivre, le fer et l'acidité restent constants pendant une campagne.
+   Appliquer une configuration retenue met à jour la simulation active.
 
 POST /api/a reçoit les clés de Python/inputs_a.py. Les champs omis prennent
-leur valeur nominale. Les routes POST /api/search, /api/pdf et /api/csv
-réutilisent les mêmes paramètres. Une réponse 422 indique une combinaison
-invalide. L'interface suspend les sorties jusqu'à correction.
+leur valeur nominale. Les routes POST /api/pdf et /api/csv réutilisent les
+mêmes paramètres. POST /api/optimize reçoit ``mode`` et, facultativement,
+``params``. Il exécute SciPy pour un objectif unique et pymoo/NSGA-II pour le
+compromis multiobjectif. Une réponse 422 indique une combinaison invalide ou
+une dépendance d'optimisation absente. L'interface suspend les sorties jusqu'à
+correction.
 
 ## Consignes initiales
 
